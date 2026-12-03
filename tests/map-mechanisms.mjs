@@ -36,3 +36,20 @@ assert.equal(run('Game._oil.charges'),0,'The other end can spend the same last u
 run('Game.updateMapMechanism(1);Game.updateMapMechanism(5);Game.player.x=Game._end.x;Game.player.y=Game._end.y;');
 assert.equal(run('Game.activateMapMechanism()'),false,'Neither lever can bypass depletion');
 console.log('Two map mechanisms: safe tracks, warnings, actual fire/swept damage, finite uses, collision and pause/resume passed.');
+
+// The first opportunity on three recorded seeds is neither within arm's reach nor off across the map.
+for(const seed of [1508756695,896233058,794011127]){
+ run(`Game.runSeed=${seed};Game.resetMapMechanisms();Game.loadLevel("village");Game.state="playing";`);
+ assert.ok(run(`(()=>{
+  const p=Game.player,s=Game.mapMechanism,q=Game.nearestMechanismControl(),u=Math.cos(s.angle),v=Math.sin(s.angle);
+  const t=clamp((p.x-s.x)*u+(p.y-s.y)*v,0,s.length);
+  return dist(p.x,p.y,s.x+t*u,s.y+t*v)>=110&&dist(p.x,p.y,q.x,q.y)<=360;
+ })()`),`Opening seed ${seed}: both walk-up distance and spawn clearance are satisfied`);
+ assert.equal(run('Game.getCurrentObjective().site.id'),'camp','The passive cue never replaces the camp objective');
+ assert.equal(run('Game.mapMechanism.charges'),2,'Showing the cue does not spend a use');
+ assert.ok(run('Game.getOilDiscoveryCue()'),'An idle, reachable oil cue is visible');
+ run('Game.state="paused"');assert.equal(run('Game.getOilDiscoveryCue()'),null);
+ run('Game.state="playing";Game.bossSpawned=true');assert.equal(run('Game.getOilDiscoveryCue()'),null);
+ run('Game.bossSpawned=false;Game.mapMechanism.charges=0');assert.equal(run('Game.getOilDiscoveryCue()'),null);
+}
+console.log('Village opening cue: reachable safe spacing, main-objective priority and state gating passed.');

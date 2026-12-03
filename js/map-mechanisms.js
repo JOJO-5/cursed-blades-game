@@ -1,7 +1,7 @@
 // Limited map actions. The same generated track drives warning, hits and drawing.
 (() => {
- const old={};for(const k of ['startNewGame','loadLevel','loadAndContinue','saveProgress','updatePlaying','updateLevelEncounters','getCurrentObjective','getEncounterActionLabel','renderEncounterSites','resolvePropCollision'])old[k]=Game[k];
- const OIL_WIDTH=46, CART_WIDTH=52, REACH=85;
+ const old={};for(const k of ['startNewGame','loadLevel','loadAndContinue','saveProgress','updatePlaying','updateLevelEncounters','getCurrentObjective','getEncounterActionLabel','renderObjectiveHUD','renderEncounterSites','resolvePropCollision'])old[k]=Game[k];
+ const OIL_WIDTH=46, CART_WIDTH=52, REACH=85, OIL_HINT_RANGE=360, OIL_SPAWN_CLEARANCE=110;
  const number=(n,max,fallback=0)=>Number.isFinite(n)?clamp(n,0,max):fallback;
  Object.assign(Game,{
   mapMechanisms:{},mapMechanism:null,
@@ -11,7 +11,29 @@
   isMechanismPathSafe(s){const radius=s.type==='cart'?44:28,w=this.levelData.mapW*48,h=this.levelData.mapH*48;for(let d=0;d<=s.length;d+=16){const x=s.x+Math.cos(s.angle)*d,y=s.y+Math.sin(s.angle)*d;if(x<70||y<70||x>w-70||y>h-70||this.isCircleBlocked(x,y,radius))return false;}const end={x:s.x+Math.cos(s.angle)*s.length,y:s.y+Math.sin(s.angle)*s.length};return end.x>=70&&end.y>=70&&end.x<=w-70&&end.y<=h-70&&!this.isCircleBlocked(end.x,end.y,radius);},
   initMapMechanism(){const theme=this.levelData.theme,type=theme==='village'?'oil':theme==='mine'?'cart':null;this.mapMechanism=null;if(!type)return;if(this.mapMechanisms[theme]){if(this.isMechanismPathSafe(this.mapMechanisms[theme])){this.mapMechanism=this.mapMechanisms[theme];return;}delete this.mapMechanisms[theme];}
    const points=this.getExplorationReachable(),rng=makeRNG(this.runSeed^0x2401),a=rng()*TAU,target={x:this.player.x+Math.cos(a)*300,y:this.player.y+Math.sin(a)*300};points.sort((p,q)=>dist(p.x,p.y,target.x,target.y)-dist(q.x,q.y,target.x,target.y));
-   for(const length of [240,180,120])for(const p of points){if(dist(p.x,p.y,this.player.x,this.player.y)<110)continue;for(let i=0;i<8;i++){const s={id:'mechanism-'+type,type,x:p.x,y:p.y,angle:i*TAU/8,length,charges:2,phase:'idle',timer:0,tick:0,distance:0,direction:1,hits:[],contactCooldown:0};if(!this.isMechanismPathSafe(s)||this.mechanismConflictsWithSites(s))continue;this.mapMechanism=s;this.mapMechanisms[theme]=s;return;}}
+   const start=this.player;
+   const candidate=(p,i,length)=>({id:'mechanism-'+type,type,x:p.x,y:p.y,angle:i*TAU/8,length,charges:2,phase:'idle',timer:0,tick:0,distance:0,direction:1,hits:[],contactCooldown:0});
+   const publish=s=>{this.mapMechanism=s;this.mapMechanisms[theme]=s;};
+   if(type==='oil'){
+    // Give the opening a reachable optional tactic. Shorter safe trenches can beat a long, distant one.
+    const nearby=points.filter(p=>dist(p.x,p.y,start.x,start.y)<=OIL_HINT_RANGE+240);
+    for(const length of [240,180,120])for(const p of nearby)for(let i=0;i<8;i++){
+     const s=candidate(p,i,length),end={x:p.x+Math.cos(s.angle)*length,y:p.y+Math.sin(s.angle)*length};
+     const nearest=Math.min(dist(p.x,p.y,start.x,start.y),dist(end.x,end.y,start.x,start.y));
+     const ux=Math.cos(s.angle),uy=Math.sin(s.angle),along=clamp((start.x-s.x)*ux+(start.y-s.y)*uy,0,length);
+     if(nearest>OIL_HINT_RANGE||dist(start.x,start.y,s.x+ux*along,s.y+uy*along)<OIL_SPAWN_CLEARANCE)continue;
+     if(this.isMechanismPathSafe(s)&&!this.mechanismConflictsWithSites(s)){publish(s);return;}
+    }
+   }
+   // Keep a safe legacy fallback for crowded seeds and leave mine-cart placement unchanged.
+   for(const length of [240,180,120])for(const p of points){
+    if(dist(p.x,p.y,start.x,start.y)<110)continue;
+    for(let i=0;i<8;i++){
+     const s=candidate(p,i,length);
+     if(!this.isMechanismPathSafe(s)||this.mechanismConflictsWithSites(s))continue;
+     publish(s);return;
+    }
+   }
   },
   loadLevel(...a){const r=old.loadLevel.apply(this,a);this.initMapMechanism();return r;},
   mechanismPosition(){const s=this.mapMechanism;return s?{x:s.x+Math.cos(s.angle)*s.distance,y:s.y+Math.sin(s.angle)*s.distance}:null;},
@@ -71,7 +93,36 @@
    return {site:{...s,...pos},title:oil?'村庄油沟':'矿洞撞击矿车',detail,
     action:s.phase==='idle'&&s.charges>0&&distance<=REACH,next:oil?'绕开火带，可用两端迂回':'可选地图机关 · 不消耗旅途币'};
   },
-  getEncounterActionLabel(s){return s?.id?.startsWith('mechanism-')?(s.type==='oil'?'点燃油沟 · E / 点按':'启动矿车 · E / 点按'):old.getEncounterActionLabel.call(this,s);},
+  getEncounterActionLabel(s){return s?.id?.startsWith('mechanism-')?(s.type==='oil'?(this.usesTouchControls()?'点燃油沟':'点燃油沟 · E'):'启动矿车 · E / 点按'):old.getEncounterActionLabel.call(this,s);},
+  getOilDiscoveryCue(){
+   const s=this.mapMechanism,p=this.player;
+   if(this.state!=='playing'||!p?.alive||this.bossSpawned||s?.type!=='oil'||s.phase!=='idle'||!s.charges)return null;
+   const objective=this.getCurrentObjective();
+   if(objective?.action||objective?.site?.id===s.id)return null;
+   const lever=this.nearestMechanismControl();
+   if(dist(p.x,p.y,lever.x,lever.y)>OIL_HINT_RANGE)return null;
+   const v=this.getVisibleCanvasRect(),r=this.getObjectiveLayout(),w=72,h=22,mid=v.x+v.w/2;
+   const sx=lever.x-this.camera.x,sy=lever.y-this.camera.y,top=r.y+r.h+56,bottom=v.y+v.h-114;
+   // One passive tag. When the lever lies under UI or outside the cropped phone canvas,
+   // put it on the appropriate side of the open strip, clear of action/skill/dash buttons.
+   const local=sx>=v.x+w/2+8&&sx<=v.x+v.w-w/2-8&&sy>=top+32&&sy<=bottom;
+   const dx=lever.x-p.x,dy=lever.y-p.y;
+   const x=local?sx-w/2:dx<0?v.x+9:v.x+v.w-w-9;
+   const y=local?sy-31:top;
+   if(y+h>bottom||x<v.x||x+w>v.x+v.w)return null;
+   return {x,y,w,h,local,angle:local?Math.PI/2:Math.atan2(dy,dx||((sx<mid)?-.01:.01)),label:'可选 · 油沟'};
+  },
+  renderObjectiveHUD(){
+   old.renderObjectiveHUD.call(this);
+   const b=this.getOilDiscoveryCue();if(!b)return;
+   const c=this.ctx;c.save();
+   c.fillStyle='rgba(16,20,18,.92)';c.fillRect(b.x,b.y,b.w,b.h);
+   c.strokeStyle='#928760';c.lineWidth=1;c.strokeRect(b.x+.5,b.y+.5,b.w-1,b.h-1);
+   c.fillStyle='#edc788';c.font='bold 10px sans-serif';c.textAlign='left';
+   c.fillText(b.label,b.x+6,b.y+14);
+   c.translate(b.x+62,b.y+11);c.rotate(b.angle);c.beginPath();
+   c.moveTo(4,0);c.lineTo(-3,-3);c.lineTo(-3,3);c.closePath();c.fill();c.restore();
+  },
   saveProgress(){old.saveProgress.call(this);if(!this.player?.alive)return;try{const d=JSON.parse(localStorage.getItem(this.saveKey)||'null');if(d){d.mapMechanisms=this.mapMechanisms;const hits=new Set(this.mapMechanism?.hits||[]);d.mechanismTargets=this.enemies.filter(e=>e.alive&&hits.has(e.id)).slice(0,40).map(e=>({id:e.id,type:e.type,x:e.x,y:e.y,hp:e.hp,isBoss:!!e.isBoss}));localStorage.setItem(this.saveKey,JSON.stringify(d));}}catch{}},
   loadAndContinue(){let d;try{d=JSON.parse(localStorage.getItem(this.saveKey)||'null');}catch{}this.resetMapMechanisms();old.loadAndContinue.call(this);for(const theme of ['village','mine']){const s=d?.mapMechanisms?.[theme];if(!s||s.type!==(theme==='village'?'oil':'cart')||!Number.isFinite(s.x+s.y+s.angle+s.length))continue;this.mapMechanisms[theme]={id:'mechanism-'+s.type,type:s.type,x:number(s.x,10000),y:number(s.y,10000),angle:s.angle,length:number(s.length,240,120),charges:Math.floor(number(s.charges,2)),phase:['idle','warning','active'].includes(s.phase)?s.phase:'idle',timer:number(s.timer,4),tick:number(s.tick,.4),distance:number(s.distance,s.length),direction:s.direction===-1?-1:1,hits:Array.isArray(s.hits)?s.hits.filter(Number.isFinite).slice(0,100):[],contactCooldown:number(s.contactCooldown,.8)};}
    const saved=this.mapMechanisms[this.levelData.theme];if(saved&&this.isMechanismPathSafe(saved))this.mapMechanism=saved;else if(this.mapMechanism)this.mapMechanisms[this.levelData.theme]=this.mapMechanism;
