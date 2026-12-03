@@ -30,7 +30,8 @@
    const s=this.mapMechanism,p=this.player,pos=this.nearestMechanismControl();
    if(this.state!=='playing'||!p?.alive||!s||s.phase!=='idle'||s.charges<=0||dist(p.x,p.y,pos.x,pos.y)>REACH)return false;
    s.charges--;s.phase='warning';s.timer=1;s.tick=0;s.hits=[];
-   this.addMessage(s.type==='oil'?'引火成功 · 向油沟两侧闪避':'矿车一秒后启动 · 离开轨道','#e5bd8e');
+   // Oil already has an on-lane countdown and objective hint. A toast obscures the path on portrait screens.
+   if(s.type==='cart')this.addMessage('矿车一秒后启动 · 离开轨道','#e5bd8e');
    this.saveProgress();return true;
   },
   damageMapMechanism(e,amount,x,y,knockback=0){const previous=e._oathSecondary;e._oathSecondary=true;try{e.takeDamage(amount,false,knockback,x,y);}finally{e._oathSecondary=previous;}},
