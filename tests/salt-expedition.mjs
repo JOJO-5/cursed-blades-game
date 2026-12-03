@@ -3,7 +3,7 @@ import {runtime} from './helpers/runtime.mjs';
 
 const {run}=runtime(['scene','boss-combat','random-events','hero-skills','challenges','new-biomes','build-choices','weapon-branches','oath-relics','exploration','journey-shop','hero-journey','trial-contracts','trial-modes','blade-stance','boss-oaths','map-mechanisms','journey-consequences','treasure-extraction','journey-endings','salt-expedition']);
 assert.equal(run('CONFIG.CAMPAIGN_TIERS.flat().length'),8,'Existing campaign saves and route graph do not change');
-assert.equal(run('Game.getMenuLayout().expeditions.at(-1).id'),'salt');
+assert.equal(run('Game.getMenuLayout().expeditions.some(r=>r.id==="salt")'),true);
 run(`Game.selectedExpedition='salt';Game.state='menu';Game.startNewGame();Game.enemies=[];Game.pickups=[];`);
 assert.equal(run('Game.levelData.theme'),'salt');
 assert.equal(run('Game.campaignMode'),false);

@@ -27,15 +27,36 @@
     CONFIG.LEVEL_VISUALS[id]={...CONFIG.LEVEL_VISUALS.village,terrainPattern:'',baseColor:id==='frost'?'#263d4c':'#1c302c',groundTintColor:'rgba(0,0,0,0)',patchCount:0,decorationCount:8,interiorWallSegments:0,mapFeatures:{},propScatterCounts:{trees:10,rocks:7,stonework:5,tombstones:10,ruins:7,bones:9}};
     CONFIG.STORY[id]={intro:[{speaker:'旅者',text:id==='frost'?'暴风雪每四十秒来袭。守住火炬，在暖光中迎击寒霜守卫。':'潮水每三十二秒涨落。留意水洼预警，夺回净潮石碑。'}],bossIntro:[{speaker:CONFIG.ENEMIES[boss].name,text:'禁地的守卫苏醒了。'}],victory:[{speaker:'旅者',text:'远征完成。下一段旅途由你选择。'}]};
   }
+  const expeditionCards=[
+    {id:'campaign',label:'分支战役',tone:'#d5b97e',brief:'八张地图 · 四段旅程 · 十二条路线'},
+    {id:'frost',tone:'#a9c8d9',brief:'暴风雪来袭 · 靠近火炬避寒'},
+    {id:'marsh',tone:'#96bbaa',brief:'追随潮汐 · 净化沉没石碑'},
+    {id:'salt',tone:'#dfc49b',brief:'横纵裂隙轮换 · 离开暖色火带'},
+    {id:'mistcanal',tone:'#89c7c7',brief:'潮区轮流涨水 · 登上石岛避潮'},
+    {id:'emberworks',tone:'#edab76',brief:'观察喷炉方向 · 趁冷却穿行'},
+  ];
+  function paintExpeditionCard(g,c,r){
+    const info=expeditionCards.find(x=>x.id===r.id),sel=r.id===g.selectedExpedition,x=Math.round(r.x),y=Math.round(r.y);
+    const tone=info.tone,edge=sel?tone:'#52574b';
+    c.save();
+    c.fillStyle=sel?'#343227':'#1c2725';c.fillRect(x,y,r.w,r.h);
+    c.strokeStyle=edge;c.lineWidth=1;c.strokeRect(x+.5,y+.5,r.w-1,r.h-1);
+    c.fillStyle=tone;c.fillRect(x+2,y+4,sel?3:1,Math.max(1,r.h-8));
+    c.font=`${sel?'bold ':''}${r.w<80?10:12}px system-ui, sans-serif`;
+    c.fillStyle=sel?'#f2e6ca':'#c5cec2';c.textAlign='center';c.textBaseline='middle';
+    c.fillText(g.fitChoiceBadgeText(c,info.label||CONFIG.LEVELS[r.id].name,r.w-10),x+r.w/2+1,y+r.h/2+.5);
+    c.restore();
+  }
   const old={};for(const k of ['startNewGame','loadLevel','updateMenu','loadAndContinue','generateMap','updateThemeHazards','renderEncounterSites','renderObjectiveHUD','drawContinuousGround'])old[k]=Game[k];
   Object.assign(Game,{
     selectedCharacter:'warden',selectedExpedition:'campaign',
     getMenuLayout(){
       const v=this.getVisibleCanvasRect(),w=Math.min(600,v.w-24),x=v.x+(v.w-w)/2,gap=8,cardW=(w-2*gap)/3,scale=v.h/540;
       const rect=(y,h=32)=>({x,y:v.y+y*scale,w,h:h*scale});
-      const expeditions=['campaign','frost','marsh',...(CONFIG.LEVELS.salt ? ['salt'] : [])], twoRows=expeditions.length===4,travelW=twoRows?(w-gap)/2:cardW;
+      const expeditions=expeditionCards.filter(o=>o.id==='campaign'||CONFIG.LEVELS[o.id]?.challenge);
+      const twoRows=expeditions.length>3,columns=expeditions.length===4?2:3,travelW=(w-(columns-1)*gap)/columns;
       return {visible:v,scale,characters:Object.keys(CONFIG.CHARACTERS).map((id,i)=>({id,x:x+i*(cardW+gap),y:v.y+106*scale,w:cardW,h:110*scale})),
-        expeditions:expeditions.map((id,i)=>({id,x:x+(twoRows?i%2:i)*(travelW+gap),y:v.y+(twoRows?250+Math.floor(i/2)*26:261)*scale,w:travelW,h:(twoRows?23:43)*scale})),
+        expeditions:expeditions.map(({id},i)=>({id,x:x+(twoRows?i%columns:i)*(travelW+gap),y:v.y+(twoRows?250+Math.floor(i/columns)*26:261)*scale,w:travelW,h:(twoRows?23:43)*scale})),
         start:rect(350,42),continue:rect(402,36),settings:rect(this.hasSave()?448:402),reset:rect(489,30)};
     },
     updateMenu(){
@@ -57,8 +78,10 @@
         c.fillStyle=selected?d.color:'#b3b8ac';c.textAlign='center';c.font=`bold ${compact?11:14}px Courier New`;c.fillText(d.name,r.x+r.w/2,r.y+86*scale);c.font='10px Courier New';c.fillText(d.role,r.x+r.w/2,r.y+103*scale);
       }
       const hero=CONFIG.CHARACTERS[this.selectedCharacter];text(`${hero.perk} · ${CONFIG.WEAPONS[hero.weapon].name}`,240,compact?10:13,hero.color);
-      for(const r of l.expeditions)this.drawButton(r.x,r.y,r.w,r.h,r.id==='campaign'?'分支战役':CONFIG.LEVELS[r.id].name,r.id===this.selectedExpedition?'#dfbf72':'#82968d');
-      text(this.selectedExpedition==='campaign'?(CONFIG.CAMPAIGN_TIERS?'八张地图 · 四段旅程 · 十二条路线':'五张地图 · 三段旅程 · 首领后选择路线'):this.selectedExpedition==='frost'?'4 分钟首领 · 暴风雪 / 火炬避风':this.selectedExpedition==='salt'?'3 分钟首领 · 交替裂缝 / 结晶守卫':'4.5 分钟首领 · 潮汐 / 净潮石碑',CONFIG.LEVELS.salt?308:328,compact?9:11,'#a0b1aa');
+      for(const r of l.expeditions)paintExpeditionCard(this,c,r);
+      const entry=expeditionCards.find(x=>x.id===this.selectedExpedition)||expeditionCards[0];
+      const brief=entry.id==='campaign'&&!CONFIG.CAMPAIGN_TIERS?'选择四段旅程的路线':entry.brief;
+      text(brief,l.expeditions.length>3?308:328,compact?9:11,entry.tone);
       this.drawButton(l.start.x,l.start.y,l.start.w,l.start.h,'开始远征','#dfbf72');
       if(this.hasSave()){const r=l.continue;this.drawButton(r.x,r.y,r.w,r.h,'继续存档中的旅途','#8fc7ae');const b=l.reset;this.drawButton(b.x,b.y,b.w,b.h,this.resetConfirmTimer>0?'再次点击确认清除':'重置存档','#aa8060');}
       const s=l.settings;this.drawButton(s.x,s.y,s.w,s.h,'设置','#b0a8c4');text(this.usesTouchControls()?'摇杆移动 · 右侧闪避':'WASD 移动 · 空格闪避 · ESC 暂停',531,9,'#87988d');c.restore();
