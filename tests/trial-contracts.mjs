@@ -17,9 +17,22 @@ assert.equal(run('deadlineSite.status'),'expired');assert.equal(run('Game.state'
 run('Game.runContracts=[];Game.enemies=[];const protector=new Enemy("corrupted_knight",Game.player.x+100,Game.player.y);const protectedEnemy=new Enemy("skeleton",Game.player.x+120,Game.player.y);protectedEnemy.hp=protectedEnemy.maxHp=1000;Game.assignEliteAffix(protector,"guardian");Game.enemies=[protector,protectedEnemy];protectedEnemy.takeDamage(100,false,0,Game.player.x,Game.player.y)');
 assert.equal(run('protectedEnemy.hp'),935,'Guardian reduces real nearby ordinary enemy damage');
 run('protector.alive=false;protectedEnemy.takeDamage(100,false,0,Game.player.x,Game.player.y)');assert.equal(run('protectedEnemy.hp'),835);
-run('const hunter=new Enemy("corrupted_knight",Game.player.x+200,Game.player.y);Game.assignEliteAffix(hunter,"hunter");Game.enemies=[hunter];hunter.affix.timer=0;const hunterX=hunter.x;hunter.update(.1)');
+// This checks the charge on a clear path, not whether a random village prop blocks it.
+const clearHunterLane=run(`(()=>{
+ const r=CONFIG.ENEMIES.corrupted_knight.radius,w=Game.levelData.mapW*CONFIG.TILE_SIZE;
+ return Game.getExplorationReachable().find(p=>p.x+200+r<w&&
+  Array.from({length:21},(_,i)=>i*10).every(dx=>!Game.isCircleBlocked(p.x+dx,p.y,r)));
+})()`);
+assert.ok(clearHunterLane,'The generated village has a clear lane for the hunter fixture');
+run(`Game.player.x=${clearHunterLane.x};Game.player.y=${clearHunterLane.y};Game.player.isMoving=false;
+ const hunter=new Enemy("corrupted_knight",Game.player.x+200,Game.player.y);
+ Game.assignEliteAffix(hunter,"hunter");Game.enemies=[hunter];hunter.affix.timer=0;
+ const hunterX=hunter.x,hunterY=hunter.y;hunter.update(.1);const hunterAngle=hunter.affix.angle`);
 assert.ok(run('hunter.affix.warn>0'));assert.equal(run('hunter.x'),run('hunterX'),'Hunter visibly warns before moving');
-run('hunter.update(.7);hunter.update(.1)');assert.ok(run('hunter.x<hunterX'),'Hunter charges along locked prediction');
+// Change the target after the warning; the attack must keep the direction it already showed.
+run('Game.player.y+=80;hunter.update(.7);hunter.update(.1)');
+assert.ok(run('hunter.x<hunterX && Math.abs(hunter.y-hunterY)<1e-6 && hunter.affix.angle===hunterAngle'),
+ 'Hunter charges along locked prediction, not the player’s new position');
 run('Game.loadLevel("village");Game.state="playing";const theftSite=Game.exploration.sites[0];theftSite.status="active";theftSite.progress=4;const thief=new Enemy("corrupted_knight",theftSite.x+50,theftSite.y);Game.assignEliteAffix(thief,"thief");Game.enemies=[thief];Game.updateEliteAffix(thief,1)');
 assert.ok(run('theftSite.progress<4'));run('thief.takeDamage(99999,false,0,Game.player.x,Game.player.y)');assert.equal(run('theftSite.progress'),4,'Killing thief returns exactly stolen progress');
 run('const mirrorPoint=Game.getExplorationReachable().find(p=>!Game.isCircleBlocked(p.x+75,p.y,14));const mirror=new Enemy("corrupted_knight",mirrorPoint.x,mirrorPoint.y);Game.assignEliteAffix(mirror,"mirror");Game.enemies=[mirror];Game.player.invuln=0;Game.player.activeSkill.active=0;Game.player.x=mirror.x+75;Game.player.y=mirror.y;const mirrorHp=Game.player.hp;mirror.affix.angle=0;Game.updateEliteAffix(mirror,.001)');

@@ -1618,5 +1618,81 @@
   "weapons/ring_fire_v251": {
     "w": 64,
     "h": 64
+  },
+  "props/salt_survey_sextant_v260": {
+    "w": 130,
+    "h": 155
+  },
+  "props/salt_crystal_spire_v260": {
+    "w": 142,
+    "h": 155
+  },
+  "props/salt_haul_gantry_v260": {
+    "w": 187,
+    "h": 155
+  },
+  "props/salt_salvage_v260": {
+    "w": 144,
+    "h": 105
+  },
+  "props/salt_crystal_teeth_v260": {
+    "w": 144,
+    "h": 90
+  },
+  "props/salt_lamp_shelf_v260": {
+    "w": 188,
+    "h": 155
+  },
+  "tiles/salt_bed_v260": {
+    "w": 224,
+    "h": 224
+  },
+  "props/mist_canal_arch": {
+    "w": 141,
+    "h": 150
+  },
+  "props/mist_canal_beacon": {
+    "w": 79,
+    "h": 150
+  },
+  "props/mist_canal_cargo": {
+    "w": 131,
+    "h": 108
+  },
+  "props/mist_canal_crane": {
+    "w": 153,
+    "h": 150
+  },
+  "props/mist_canal_reeds": {
+    "w": 102,
+    "h": 108
+  },
+  "props/mist_canal_refuge": {
+    "w": 141,
+    "h": 105
+  },
+  "tiles/mist_canal_quay": {
+    "w": 224,
+    "h": 224
+  },
+  "bosses/emberworks_guardian": {
+    "w": 196,
+    "h": 191
+  },
+  "props/emberworks_furnace": {
+    "w": 156,
+    "h": 180
+  },
+  "props/emberworks_rubble": {
+    "w": 157,
+    "h": 115
+  },
+  "props/emberworks_valve": {
+    "w": 95,
+    "h": 148
+  },
+  "tiles/emberworks_floor": {
+    "w": 320,
+    "h": 320
   }
 }

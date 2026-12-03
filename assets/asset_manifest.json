@@ -3,15 +3,15 @@
     "version": "1.0",
     "generated": "2026-07-27T14:08:54.000Z",
     "description": "Expanded asset manifest with id, name, category, path, dimensions, anchor, and animation info",
-    "totalAssets": 405,
+    "totalAssets": 424,
     "categories": {
-      "props": 72,
+      "props": 87,
       "ui": 41,
       "backgrounds": 30,
       "enemies": 32,
       "player": 84,
-      "bosses": 11,
-      "tiles": 31,
+      "bosses": 12,
+      "tiles": 34,
       "effects": 15,
       "items": 5,
       "weapons": 84
@@ -5457,6 +5457,234 @@
       },
       "animation": null,
       "source": "Complete standalone sprite; sources and prompts in assets/source_sheets/V251_WEAPON_ART.md"
+    },
+    "props/salt_survey_sextant_v260": {
+      "id": "props/salt_survey_sextant_v260",
+      "name": "salt_survey_sextant_v260",
+      "category": "props",
+      "path": "assets/props/salt_survey_sextant_v260.png",
+      "w": 130,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_crystal_spire_v260": {
+      "id": "props/salt_crystal_spire_v260",
+      "name": "salt_crystal_spire_v260",
+      "category": "props",
+      "path": "assets/props/salt_crystal_spire_v260.png",
+      "w": 142,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_haul_gantry_v260": {
+      "id": "props/salt_haul_gantry_v260",
+      "name": "salt_haul_gantry_v260",
+      "category": "props",
+      "path": "assets/props/salt_haul_gantry_v260.png",
+      "w": 187,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_salvage_v260": {
+      "id": "props/salt_salvage_v260",
+      "name": "salt_salvage_v260",
+      "category": "props",
+      "path": "assets/props/salt_salvage_v260.png",
+      "w": 144,
+      "h": 105,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_crystal_teeth_v260": {
+      "id": "props/salt_crystal_teeth_v260",
+      "name": "salt_crystal_teeth_v260",
+      "category": "props",
+      "path": "assets/props/salt_crystal_teeth_v260.png",
+      "w": 144,
+      "h": 90,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_lamp_shelf_v260": {
+      "id": "props/salt_lamp_shelf_v260",
+      "name": "salt_lamp_shelf_v260",
+      "category": "props",
+      "path": "assets/props/salt_lamp_shelf_v260.png",
+      "w": 188,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tiles/salt_bed_v260": {
+      "id": "tiles/salt_bed_v260",
+      "name": "salt_bed_v260",
+      "category": "tiles",
+      "path": "assets/tiles/salt_bed_v260.png",
+      "w": 224,
+      "h": 224,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "props/mist_canal_arch": {
+      "id": "props/mist_canal_arch",
+      "name": "mist_canal_arch",
+      "category": "props",
+      "path": "assets/props/mist_canal_arch.png",
+      "w": 141,
+      "h": 150,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/mist_canal_beacon": {
+      "id": "props/mist_canal_beacon",
+      "name": "mist_canal_beacon",
+      "category": "props",
+      "path": "assets/props/mist_canal_beacon.png",
+      "w": 79,
+      "h": 150,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/mist_canal_cargo": {
+      "id": "props/mist_canal_cargo",
+      "name": "mist_canal_cargo",
+      "category": "props",
+      "path": "assets/props/mist_canal_cargo.png",
+      "w": 131,
+      "h": 108,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/mist_canal_crane": {
+      "id": "props/mist_canal_crane",
+      "name": "mist_canal_crane",
+      "category": "props",
+      "path": "assets/props/mist_canal_crane.png",
+      "w": 153,
+      "h": 150,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/mist_canal_reeds": {
+      "id": "props/mist_canal_reeds",
+      "name": "mist_canal_reeds",
+      "category": "props",
+      "path": "assets/props/mist_canal_reeds.png",
+      "w": 102,
+      "h": 108,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/mist_canal_refuge": {
+      "id": "props/mist_canal_refuge",
+      "name": "mist_canal_refuge",
+      "category": "props",
+      "path": "assets/props/mist_canal_refuge.png",
+      "w": 141,
+      "h": 105,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tiles/mist_canal_quay": {
+      "id": "tiles/mist_canal_quay",
+      "name": "mist_canal_quay",
+      "category": "tiles",
+      "path": "assets/tiles/mist_canal_quay.png",
+      "w": 224,
+      "h": 224,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "bosses/emberworks_guardian": {
+      "id": "bosses/emberworks_guardian",
+      "name": "emberworks_guardian",
+      "category": "bosses",
+      "path": "assets/bosses/emberworks_guardian.png",
+      "w": 196,
+      "h": 191,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "props/emberworks_furnace": {
+      "id": "props/emberworks_furnace",
+      "name": "emberworks_furnace",
+      "category": "props",
+      "path": "assets/props/emberworks_furnace.png",
+      "w": 156,
+      "h": 180,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/emberworks_rubble": {
+      "id": "props/emberworks_rubble",
+      "name": "emberworks_rubble",
+      "category": "props",
+      "path": "assets/props/emberworks_rubble.png",
+      "w": 157,
+      "h": 115,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/emberworks_valve": {
+      "id": "props/emberworks_valve",
+      "name": "emberworks_valve",
+      "category": "props",
+      "path": "assets/props/emberworks_valve.png",
+      "w": 95,
+      "h": 148,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tiles/emberworks_floor": {
+      "id": "tiles/emberworks_floor",
+      "name": "emberworks_floor",
+      "category": "tiles",
+      "path": "assets/tiles/emberworks_floor.png",
+      "w": 320,
+      "h": 320,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
     }
   }
 }
