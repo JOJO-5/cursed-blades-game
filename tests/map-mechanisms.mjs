@@ -20,4 +20,19 @@ run('Game.updateMapMechanism(5);Game._outward=Game.mapMechanism.distance;Game.pl
 run('Game.loadLevel("frost");');assert.equal(run('Game.mapMechanism'),null,'Unimplemented map mechanisms are not falsely claimed');
 run('Game.resetMapMechanisms();Game.loadLevel("mine");Game.state="playing";Game.player.invuln=999;Game.player.x=Game.mapMechanism.x;Game.player.y=Game.mapMechanism.y;Input._justPressed.KeyE=true;Game.updateLevelEncounters(0);');assert.equal(run('Game.mapMechanism.phase'),'warning','E activates the real nearby mechanism');assert.equal(run('Input._justPressed.KeyE'),undefined,'Interaction consumes the key before unrelated objectives');
 run('Game._fresh=Game.mapMechanism;Game.enemies=[new Enemy("skeleton",Game._fresh.x+Math.cos(Game._fresh.angle)*80,Game._fresh.y+Math.sin(Game._fresh.angle)*80)];Game.enemies[0].hp=1000;Game.updateMapMechanism(1.1);Game.updateMapMechanism(.5);Game.saveProgress();Game.loadAndContinue();Game.state="playing";Game._reloadHp=Game.enemies[0].hp;Game.updateMapMechanism(.05);');assert.equal(run('Game.enemies[0].hp'),run('Game._reloadHp'),'Cart reload remaps hit identities and cannot hit the same enemy twice');
+// Exercise the alternate tactic using the real objective and KeyE path.
+run('Game.runSeed=22;Game.resetMapMechanisms();Game.loadLevel("village");Game.state="playing";Game.enemies=[];Game._oil=Game.mapMechanism;Game._end=Game.mechanismControls()[1];Game.player.x=Game._end.x;Game.player.y=Game._end.y;');
+assert.ok(run('dist(Game.player.x,Game.player.y,Game._oil.x,Game._oil.y)>85'),'Second control is outside the original activation range');
+assert.equal(run('Game.getCurrentObjective().site.x'),run('Game._end.x'),'The visible action follows the closest control');
+assert.equal(run('Game.getCurrentObjective().action'),true,'Far lever shows a real action');
+run('Input._justPressed.KeyE=true;Game.updateLevelEncounters(0);Game.updateMapMechanism(.25);');
+assert.equal(run('Game._oil.charges'),1,'Far lever shares the same two-use budget');
+assert.match(run('Game.getCurrentObjective().detail'),/0\.8 秒.*两侧闪避/,'Warning contains a live countdown and escape direction');
+run('Game._foe=new Enemy("skeleton",Game._oil.x+Math.cos(Game._oil.angle)*60,Game._oil.y+Math.sin(Game._oil.angle)*60);Game._foe.hp=1000;Game.enemies=[Game._foe];Game.player.x=Game._end.x-Math.sin(Game._oil.angle)*55;Game.player.y=Game._end.y+Math.cos(Game._oil.angle)*55;Game.player.invuln=0;Game._hp=Game.player.hp;Game.updateMapMechanism(.85);');
+assert.equal(run('Game.player.hp'),run('Game._hp'),'The player can sidestep from the end of the lane');
+assert.ok(run('Game._foe.hp<1000'),'An enemy lured into the lane is hit');
+run('Game.updateMapMechanism(5);Game.player.x=Game._oil.x;Game.player.y=Game._oil.y;Input._justPressed.KeyE=true;Game.updateLevelEncounters(0);');
+assert.equal(run('Game._oil.charges'),0,'The other end can spend the same last use');
+run('Game.updateMapMechanism(1);Game.updateMapMechanism(5);Game.player.x=Game._end.x;Game.player.y=Game._end.y;');
+assert.equal(run('Game.activateMapMechanism()'),false,'Neither lever can bypass depletion');
 console.log('Two map mechanisms: safe tracks, warnings, actual fire/swept damage, finite uses, collision and pause/resume passed.');
