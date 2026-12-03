@@ -13,6 +13,26 @@ assert.equal(run('Game.isCircleBlocked(Game.player.x,Game.player.y,Game.player.r
 assert.ok(run('Game.mapData.props.length>=4'));
 const original=run('JSON.stringify(Game.collisionProps)');
 
+const faults=run(`(()=>{
+ const t=Game.levelTime;
+ const read=()=>Game.getSaltFractures().lanes.map(z=>[z,Game.getSaltFaultArtwork(z)]);
+ Game.levelTime=10.25;const horizontal=read();
+ Game.levelTime=30.25;const all=horizontal.concat(read());
+ const same=all.every(([z,art])=>Game.getSaltFaultArtwork(z)===art);
+ const interior=all.every(([z,art])=>[...art.bands.map(b=>b.points),...art.branches].flat()
+   .every(p=>p.x>=0&&p.x<=z.r&&Math.abs(p.y)<z.width/2));
+ const fingerprints=all.map(([,art])=>JSON.stringify(art));
+ const varied=all.every(([,art])=>art.bands.length>=3&&art.branches.length>0&&
+   art.bands.some(({points})=>points.some((p,i)=>i>0&&Math.abs(p.x-points[i-1].x-15)>4)));
+ Game.levelTime=t;
+ return {same,interior,varied,unique:new Set(fingerprints).size};
+})()`);
+assert.equal(faults.same,true,'The same lane reuses its deterministic fault shape');
+assert.equal(faults.interior,true,'The geology art stays inside the collision band');
+assert.equal(faults.varied,true,'The lanes use split branches and nonuniform distances');
+assert.equal(faults.unique,4,'Parallel and alternating faults are unique');
+
+
 run('Game.levelTime=10.25;Game.player.y+=142;Game.player.invuln=0;Game._hp=Game.player.hp;Game.updateThemeHazards(.2)');
 assert.equal(run('Game.getSaltFractures().warning'),true);
 assert.equal(run('Game.getCurrentObjective().detail.includes("离开亮线")'),true);

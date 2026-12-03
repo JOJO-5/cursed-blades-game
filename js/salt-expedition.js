@@ -31,15 +31,50 @@
   const lane=(w,h,side,index)=>index%2
     ? {kind:'lane',x:w/2+side*196,y:104,angle:Math.PI/2,width:54,r:h-208}
     : {kind:'lane',x:104,y:h/2+side*142,angle:0,width:54,r:w-208};
-  // A deterministic jagged seam runs inside each telegraph. Its visibility
-  // changes with heat; the full, unchanged 54px rectangle defines damage.
-  function traceSeam(c,z,side=0){
-    c.beginPath();
-    for(let i=0,x=0;x<=z.r;i++,x+=15){
-      const dy=side+(i?Math.sin(i*1.73+z.x*.013+z.y*.007)*5+Math.sin(i*.53)*3:0);
-      if(i)c.lineTo(x,dy);else c.moveTo(x,dy);
+  // Artwork alone is seeded. The collision band keeps its existing timing and width.
+  function shapeFault(z,seed){
+    const rng=makeRNG(seed ^ Math.imul(z.x+1,1376312589) ^ Math.imul(z.y+1,1242575669));
+    const bands=[],branches=[],vents=[],span=z.width/2;
+    let x=14+rng()*36,y=(rng()-.5)*22;
+    // Chunks of exposed rock alternate with buried stretches; no repeating zigzag or full grid.
+    while(x<z.r-20){
+      const end=Math.min(z.r-8,x+63+rng()*174),points=[{x,y}];
+      while(x<end-4){
+        x=Math.min(end,x+7+rng()*43);
+        y=clamp(y+(rng()-.49)*21,-span+8,span-8);
+        points.push({x,y});
+      }
+      if(points.length>1){
+        bands.push({points,depth:1+rng()*4});
+        for(let i=1;i<points.length-1;i++){
+          if(rng()>.48)continue;
+          const k=points[i],side=rng()<.5?-1:1,reach=8+rng()*27,dx=rng()>.3?1:-1;
+          const tip=clamp(k.y+side*(9+rng()*12),-span+3,span-3);
+          branches.push([k,
+            {x:clamp(k.x+dx*reach*.37,2,z.r-2),y:k.y+(tip-k.y)*.62},
+            {x:clamp(k.x+dx*reach,2,z.r-2),y:tip}]);
+          if(rng()<.45)vents.push({x:k.x,y:k.y,phase:rng(),side,force:5+rng()*10});
+        }
+      }
+      x=end+13+rng()*68;
+      y=(rng()-.5)*24;
     }
-    c.lineTo(z.r,side);
+    return {bands,branches,vents};
+  }
+  function trace(c,points,offset=0){
+    c.beginPath();c.moveTo(points[0].x,points[0].y+offset);
+    for(let i=1;i<points.length;i++)c.lineTo(points[i].x,points[i].y+offset);
+    c.stroke();
+  }
+  function rockFissure(c,art,hot){
+    for(const {points,depth} of art.bands){
+      c.lineWidth=depth+(hot?12:7);c.strokeStyle=hot?'rgba(248,131,65,.29)':'rgba(51,78,79,.45)';trace(c,points);
+      c.lineWidth=depth;c.strokeStyle=hot?'#60362e':'rgba(9,18,20,.78)';trace(c,points);
+      c.lineWidth=hot?1.8:1;c.strokeStyle=hot?'#ffc184':'rgba(143,167,159,.30)';trace(c,points,depth*.45);
+    }
+    c.lineWidth=hot?1.1:.9;
+    c.strokeStyle=hot?'rgba(234,146,90,.66)':'rgba(14,24,25,.60)';
+    for(const fork of art.branches)trace(c,fork);
   }
   function inLane(c,z,fn){
     c.save();c.translate(z.x,z.y);c.rotate(z.angle);
@@ -56,6 +91,13 @@
     c.fillStyle=light;c.fillRect(x-r,y-r,r*2,r*2);
   }
   Object.assign(Game,{
+    getSaltFaultArtwork(z){
+      if(this._saltFaultArtSeed!==this.runSeed){this._saltFaultArtSeed=this.runSeed;this._saltFaultArt=new Map();}
+      this._saltFaultArt??=new Map();
+      const key=`${z.x}:${z.y}:${z.angle}:${z.r}:${z.width}`;
+      if(!this._saltFaultArt.has(key))this._saltFaultArt.set(key,shapeFault(z,this.runSeed));
+      return this._saltFaultArt.get(key);
+    },
     drawContinuousGround(c,theme,w,h){
       if(theme!==ID)return old.drawContinuousGround.call(this,c,theme,w,h);
       c.save();c.fillStyle=BASE;c.fillRect(0,0,w,h);
@@ -93,11 +135,8 @@
       c.lineCap='butt';c.lineJoin='round';
       for(const j of [0,1])for(const d of [-1,1]){
         const z=lane(w,h,d,j);
-        inLane(c,z,()=>{
-          for(const [width,color] of [[21,'rgba(81,116,115,.15)'],[14,'rgba(7,19,21,.31)'],[6,'rgba(9,15,16,.59)'],[1.5,'rgba(142,168,160,.48)']]){
-            c.strokeStyle=color;c.lineWidth=width;traceSeam(c,z,width<2?2:0);c.stroke();
-          }
-        });
+        const art=this.getSaltFaultArtwork(z);
+        inLane(c,z,()=>rockFissure(c,art,false));
       }
       c.restore();
     },
@@ -162,35 +201,25 @@
       const time=this.levelTime;
       c.save();c.lineJoin='round';
       for(const z of f.lanes)inLane(c,z,()=>{
-        const h=z.width/2,heat=c.createLinearGradient(0,-h,0,h),pulse=.72+Math.sin(time*8)*.13;
-        heat.addColorStop(0,'rgba(246,166,105,.09)');
-        heat.addColorStop(.24,'rgba(239,138,75,.10)');
-        heat.addColorStop(.5,f.active?'rgba(227,99,54,.41)':'rgba(241,165,94,.26)');
-        heat.addColorStop(.76,'rgba(239,138,75,.10)');
-        heat.addColorStop(1,'rgba(246,166,105,.09)');
+        const h=z.width/2,heat=c.createLinearGradient(0,-h,0,h),art=this.getSaltFaultArtwork(z);
+        const edge=f.active?'rgba(237,143,91,.25)':'rgba(232,178,119,.27)';
+        const inner=f.active?'rgba(228,108,61,.27)':'rgba(232,157,98,.11)';
+        // A translucent strip communicates the full damaging width even where the vein is buried.
+        // The tint starts/ends at the exact existing band; there is no permanent hard-edged lane art.
+        heat.addColorStop(0,edge);heat.addColorStop(.05,inner);
+        heat.addColorStop(.5,f.active?'rgba(227,99,54,.36)':'rgba(241,165,94,.18)');
+        heat.addColorStop(.95,inner);heat.addColorStop(1,edge);
         c.fillStyle=heat;c.fillRect(0,-h,z.r,z.width);
-        // Soft width rails sit at the real collision edges. The bright geological
-        // vein carries direction without the former solid debug rectangle.
-        c.globalAlpha=.65;
-        c.strokeStyle=f.active?'#da9566':'#bca17c';c.lineWidth=1.5;
-        for(const sign of [-1,1]){
-          c.beginPath();c.moveTo(0,sign*(h-1));c.lineTo(z.r,sign*(h-1));c.stroke();
-        }
-        c.globalAlpha=pulse;
-        for(const [w,color] of [[f.active?19:12,'rgba(240,119,66,.40)'],[8,'#6a362a'],[f.active?4:2.5,f.active?HOT:PALE]]){
-          c.strokeStyle=color;c.lineWidth=w;traceSeam(c,z);c.stroke();
-        }
-        c.globalAlpha=.92;
-        for(let x=15;x<z.r-11;x+=25){
-          const s=Math.floor(x*.83)%7-3,side=(x%3===0)?-1:1,dy=side*(9+x%12);
-          c.strokeStyle=f.active?'#d78051':'#b28155';c.lineWidth=1.2;
-          c.beginPath();c.moveTo(x,s);c.lineTo(x+7,s+dy*.55);c.lineTo(x+11,s+dy);c.stroke();
-          const life=(time*.7+x*.063)%1;
-          if(f.active&&life<.78){
-            const hop=side*(8+life*15),drift=Math.sin(x+time*5)*4;
-            c.fillStyle=life<.35?'#ffdfac':'#d08758';
-            c.fillRect(Math.round(x+drift),Math.round(hop),life<.35?3:2,2);
-          }
+        c.globalAlpha=f.active?.92:.58+Math.sin(time*8)*.15;
+        rockFissure(c,art,true);
+        c.globalAlpha=.94;
+        if(f.active)for(const o of art.vents){
+          const life=(time*.87+o.phase)%1;
+          if(life>.72)continue;
+          const x=o.x+Math.sin(o.phase*7+time*2)*4;
+          const y=o.y+o.side*(3+life*o.force);
+          c.fillStyle=life<.35?'#ffdfac':'#d08758';
+          c.fillRect(Math.round(x),Math.round(y),life<.35?3:2,2);
         }
       });
       c.restore();
