@@ -3,15 +3,15 @@
     "version": "1.0",
     "generated": "2026-07-27T14:08:54.000Z",
     "description": "Expanded asset manifest with id, name, category, path, dimensions, anchor, and animation info",
-    "totalAssets": 405,
+    "totalAssets": 412,
     "categories": {
-      "props": 72,
+      "props": 78,
       "ui": 41,
       "backgrounds": 30,
       "enemies": 32,
       "player": 84,
       "bosses": 11,
-      "tiles": 31,
+      "tiles": 32,
       "effects": 15,
       "items": 5,
       "weapons": 84
@@ -5457,6 +5457,90 @@
       },
       "animation": null,
       "source": "Complete standalone sprite; sources and prompts in assets/source_sheets/V251_WEAPON_ART.md"
+    },
+    "props/salt_survey_sextant_v260": {
+      "id": "props/salt_survey_sextant_v260",
+      "name": "salt_survey_sextant_v260",
+      "category": "props",
+      "path": "assets/props/salt_survey_sextant_v260.png",
+      "w": 130,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_crystal_spire_v260": {
+      "id": "props/salt_crystal_spire_v260",
+      "name": "salt_crystal_spire_v260",
+      "category": "props",
+      "path": "assets/props/salt_crystal_spire_v260.png",
+      "w": 142,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_haul_gantry_v260": {
+      "id": "props/salt_haul_gantry_v260",
+      "name": "salt_haul_gantry_v260",
+      "category": "props",
+      "path": "assets/props/salt_haul_gantry_v260.png",
+      "w": 187,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_salvage_v260": {
+      "id": "props/salt_salvage_v260",
+      "name": "salt_salvage_v260",
+      "category": "props",
+      "path": "assets/props/salt_salvage_v260.png",
+      "w": 144,
+      "h": 105,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_crystal_teeth_v260": {
+      "id": "props/salt_crystal_teeth_v260",
+      "name": "salt_crystal_teeth_v260",
+      "category": "props",
+      "path": "assets/props/salt_crystal_teeth_v260.png",
+      "w": 144,
+      "h": 90,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "props/salt_lamp_shelf_v260": {
+      "id": "props/salt_lamp_shelf_v260",
+      "name": "salt_lamp_shelf_v260",
+      "category": "props",
+      "path": "assets/props/salt_lamp_shelf_v260.png",
+      "w": 188,
+      "h": 155,
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tiles/salt_bed_v260": {
+      "id": "tiles/salt_bed_v260",
+      "name": "salt_bed_v260",
+      "category": "tiles",
+      "path": "assets/tiles/salt_bed_v260.png",
+      "w": 224,
+      "h": 224,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
     }
   }
 }

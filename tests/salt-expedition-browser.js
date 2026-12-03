@@ -22,7 +22,14 @@ async page=>{
    await click(data.rect);await p.waitForFunction(()=>Game.selectedExpedition==='salt');
    await click(await p.evaluate(()=>Game.getMenuLayout().start));await p.waitForFunction(()=>Game.state==='story'||Game.state==='playing');await story();
    check(label+' reaches salt gameplay through the real menu',await p.evaluate(()=>Game.state==='playing'&&Game.levelData.theme==='salt'&&!Game.campaignMode&&Game.mapData.props.length>=4));
-   if(mobile)continue;
+   check(label+' has the dedicated salt tile, objective and map props loaded',await p.evaluate(()=>{
+    const source=['tiles/salt_bed_v260','props/salt_survey_sextant_v260',...Game.mapData.props.map(x=>x.type)];
+    return Game.mapData.props.every(x=>x.type.startsWith('props/salt_'))&&source.every(key=>{
+     const art=Assets.get(key);return art?.complete&&art.width>0&&art.height>0;
+    });
+   }));
+   if(mobile){await shot('mobile-art');continue;}
+   await shot('entry-art');
    // Advance the clock directly for the long phases; the menu and continue inputs above are real.
    const edges=await p.evaluate(()=>{
     Game.levelTime=10.1;const z=Game.getSaltFractures().lanes[1];
