@@ -47,21 +47,14 @@ async page=>{
    const opening='output/playwright/v120/village-opening-touch.png';await p.screenshot({path:opening});screenshots.push(opening);
    // Follow the cue using the shipped joystick. World state is read only for steering around
    // obstacles and assertions; no teleport, invulnerability, fake enemies, or timer edits.
-   const deadline=Date.now()+13500;
-   const steerSide=1;
-   while(Date.now()<deadline){
-    const next=await p.evaluate(side=>{
-     const p=Game.player,lever=Game.nearestMechanismControl(),cue=Game.getOilDiscoveryCue();
-     const d=dist(p.x,p.y,lever.x,lever.y);
-     const angle=cue&&!cue.local?cue.angle:Math.atan2(lever.y-p.y,lever.x-p.x);
-     const clear=a=>[18,35,54].every(r=>!Game.isCircleBlocked(p.x+Math.cos(a)*r,p.y+Math.sin(a)*r,p.radius));
-     return {d,angle:[angle,angle+side*.65,angle-side*.65,angle+side*1.25,angle-side*1.25,angle+side*1.75].find(clear)??angle+side*1.9,hp:p.hp,
-      ready:Game.getCurrentObjective()?.site?.id==='mechanism-oil'&&Game.getCurrentObjective().action,playing:Game.state==='playing'};
-    },steerSide);
-    if(next.ready)break;
-    if(!next.playing)throw Error('Unexpected interruption during opening movement');
-    await move(next.angle);await p.waitForTimeout(150);
-   }
+   // Hold a real finger until the game reaches the interaction zone. Reissuing an
+   // unchanged move every few frames can coalesce synthetic Chrome touch events.
+   const direction=await p.evaluate(()=>{
+    const p=Game.player,q=Game.nearestMechanismControl();
+    return Math.atan2(q.y-p.y,q.x-p.x);
+   });
+   await move(direction);
+   await p.waitForFunction(()=>Game.getCurrentObjective()?.site?.id==='mechanism-oil'&&Game.getCurrentObjective().action,null,{timeout:25000});
    await release();
    check('Warden reaches the point of interaction using real drag input',await p.evaluate(()=>Game.getCurrentObjective()?.site?.id==='mechanism-oil'&&Game.getCurrentObjective().action&&dist(Game.player.x,Game.player.y,960,720)>25));
    const info=await p.evaluate(()=>{

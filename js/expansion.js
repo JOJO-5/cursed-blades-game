@@ -33,8 +33,9 @@
     getMenuLayout(){
       const v=this.getVisibleCanvasRect(),w=Math.min(600,v.w-24),x=v.x+(v.w-w)/2,gap=8,cardW=(w-2*gap)/3,scale=v.h/540;
       const rect=(y,h=32)=>({x,y:v.y+y*scale,w,h:h*scale});
+      const expeditions=['campaign','frost','marsh',...(CONFIG.LEVELS.salt ? ['salt'] : [])], twoRows=expeditions.length===4,travelW=twoRows?(w-gap)/2:cardW;
       return {visible:v,scale,characters:Object.keys(CONFIG.CHARACTERS).map((id,i)=>({id,x:x+i*(cardW+gap),y:v.y+106*scale,w:cardW,h:110*scale})),
-        expeditions:['campaign','frost','marsh'].map((id,i)=>({id,x:x+i*(cardW+gap),y:v.y+261*scale,w:cardW,h:43*scale})),
+        expeditions:expeditions.map((id,i)=>({id,x:x+(twoRows?i%2:i)*(travelW+gap),y:v.y+(twoRows?250+Math.floor(i/2)*26:261)*scale,w:travelW,h:(twoRows?23:43)*scale})),
         start:rect(350,42),continue:rect(402,36),settings:rect(this.hasSave()?448:402),reset:rect(489,30)};
     },
     updateMenu(){
@@ -57,7 +58,7 @@
       }
       const hero=CONFIG.CHARACTERS[this.selectedCharacter];text(`${hero.perk} · ${CONFIG.WEAPONS[hero.weapon].name}`,240,compact?10:13,hero.color);
       for(const r of l.expeditions)this.drawButton(r.x,r.y,r.w,r.h,r.id==='campaign'?'分支战役':CONFIG.LEVELS[r.id].name,r.id===this.selectedExpedition?'#dfbf72':'#82968d');
-      text(this.selectedExpedition==='campaign'?(CONFIG.CAMPAIGN_TIERS?'八张地图 · 四段旅程 · 十二条路线':'五张地图 · 三段旅程 · 首领后选择路线'):this.selectedExpedition==='frost'?'4 分钟首领 · 暴风雪 / 火炬避风':'4.5 分钟首领 · 潮汐 / 净潮石碑',328,compact?10:12,'#a0b1aa');
+      text(this.selectedExpedition==='campaign'?(CONFIG.CAMPAIGN_TIERS?'八张地图 · 四段旅程 · 十二条路线':'五张地图 · 三段旅程 · 首领后选择路线'):this.selectedExpedition==='frost'?'4 分钟首领 · 暴风雪 / 火炬避风':this.selectedExpedition==='salt'?'3 分钟首领 · 交替裂缝 / 结晶守卫':'4.5 分钟首领 · 潮汐 / 净潮石碑',CONFIG.LEVELS.salt?308:328,compact?9:11,'#a0b1aa');
       this.drawButton(l.start.x,l.start.y,l.start.w,l.start.h,'开始远征','#dfbf72');
       if(this.hasSave()){const r=l.continue;this.drawButton(r.x,r.y,r.w,r.h,'继续存档中的旅途','#8fc7ae');const b=l.reset;this.drawButton(b.x,b.y,b.w,b.h,this.resetConfirmTimer>0?'再次点击确认清除':'重置存档','#aa8060');}
       const s=l.settings;this.drawButton(s.x,s.y,s.w,s.h,'设置','#b0a8c4');text(this.usesTouchControls()?'摇杆移动 · 右侧闪避':'WASD 移动 · 空格闪避 · ESC 暂停',531,9,'#87988d');c.restore();

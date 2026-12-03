@@ -3,5 +3,6 @@
 // ============================================================
 
 window.addEventListener('DOMContentLoaded', () => {
+  Game.installCombatHUD();
   Game.init();
 });
